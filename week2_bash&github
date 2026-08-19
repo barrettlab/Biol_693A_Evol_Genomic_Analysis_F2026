@@ -1,0 +1,289 @@
+# Week 1 Tutorial: Unix Setup, Conda, Essential Bash, & GitHub
+
+**Course:** Evolutionary Genomic Analysis  
+**Target Audience:** Graduate Students  
+
+---
+
+## 1. Setting Up Your Terminal Environment
+
+Bioinformatics software is natively designed for Unix-like systems. Follow the instructions below depending on your operating system.
+
+### Windows (Installing WSL & Ubuntu)
+
+1. Open **PowerShell** as Administrator and run:
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+2. Restart your computer if prompted.
+3. Open **Ubuntu** from the Start Menu to set up your username and password.
+4. In the future, you can launch Ubuntu from PowerShell by running:
+   ```powershell
+   wsl.exe -d Ubuntu
+   ```
+5. Your prompt should look similar to:
+   ```text
+   username@hostname:/mnt/c/Users/username$
+   ```
+
+### macOS (Terminal Setup)
+
+macOS includes a native Unix terminal. Open **Terminal** (`Cmd + Space` -> type `Terminal`) and run:
+```bash
+xcode-select --install
+```
+
+---
+
+## 2. Setting Up Conda & Bioconda
+
+Always use isolated Conda environments for installing bioinformatics software to avoid dependency conflicts.
+
+### Windows (WSL Ubuntu)
+
+Run these commands inside your Ubuntu terminal:
+
+```bash
+# 1. Download Linux Miniconda installer
+cd ~
+wget [https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh](https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh)
+
+# 2. Run installer script
+bash Miniconda3-latest-Linux-x86_64.sh -b -p $HOME/miniconda3
+
+# 3. Initialize Conda for Bash and reload shell
+$HOME/miniconda3/bin/conda init bash
+source ~/.bashrc
+
+# 4. Clean up installer
+rm Miniconda3-latest-Linux-x86_64.sh
+
+# 5. Configure Bioconda channels (order matters)
+conda config --add channels defaults
+conda config --add channels bioconda
+conda config --add channels conda-forge
+conda config --set channel_priority strict
+
+# 6. Create and activate test environment
+conda create -n bio-tools python=3.10 samtools bedtools -y
+conda activate bio-tools
+```
+
+### macOS
+
+Run these commands inside your Mac Terminal:
+
+```bash
+# 1. Download macOS Miniconda installer (Apple Silicon M1/M2/M3/M4)
+cd ~
+curl -O [https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh](https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh)
+
+# Note: For older Intel Macs, use this URL instead:
+# curl -O [https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-x86_64.sh](https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-x86_64.sh)
+
+# 2. Run installer script
+bash Miniconda3-latest-MacOSX-arm64.sh -b -p $HOME/miniconda3
+
+# 3. Initialize Conda for Zsh/Bash and reload shell
+$HOME/miniconda3/bin/conda init $(basename $SHELL)
+source ~/.zshrc 2>/dev/null || source ~/.bashrc
+
+# 4. Clean up installer
+rm Miniconda3-latest-MacOSX-arm64.sh
+
+# 5. Configure Bioconda channels (order matters)
+conda config --add channels defaults
+conda config --add channels bioconda
+conda config --add channels conda-forge
+conda config --set channel_priority strict
+
+# 6. Create and activate test environment
+conda create -n bio-tools python=3.10 samtools bedtools -y
+conda activate bio-tools
+```
+
+### Deactivating Conda
+
+To exit an active environment at any time:
+```bash
+conda deactivate
+```
+
+---
+
+## 3. Essential Bash/Unix Commands
+
+Here is a quick reference cheat sheet for standard terminal navigation, file manipulation, and inspection:
+
+```bash
+# ==============================================================================
+# ESSENTIAL BASH COMMANDS FOR BIOINFORMATICS
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. NAVIGATION & DIRECTORY MANAGEMENT
+# ------------------------------------------------------------------------------
+
+# Print working directory (where am I?)
+pwd
+
+# List contents of current directory
+ls
+
+# List all files (including hidden) with detailed permissions, size, date
+ls -la
+
+# Change directory to home folder
+cd ~
+
+# Move up one directory level
+cd ..
+
+# Navigate directly to a specific folder path
+cd ~/projects/evo-genomics
+
+# Create a new directory
+mkdir raw_data
+
+# Create nested directories in one command (-p creates parent folders if missing)
+mkdir -p data/fastq/sample01
+
+
+# ------------------------------------------------------------------------------
+# 2. FILE CREATION & MANIPULATION
+# ------------------------------------------------------------------------------
+
+# Create an empty file (or update timestamp if it exists)
+touch notes.txt
+
+# Copy a file (copy raw_reads.fastq into raw_data/ directory)
+cp raw_reads.fastq raw_data/
+
+# Copy an entire folder and all its contents recursively (-r)
+cp -r raw_data/ backup_raw_data/
+
+# Move or rename a file/folder
+mv sample.txt sample_v1.txt
+
+# Move a file into another folder
+mv sample_v1.txt notes/
+
+# Remove/Delete a single file
+rm old_notes.txt
+
+# Remove/Delete an empty directory
+rmdir empty_folder/
+
+# Remove/Delete a non-empty directory and all its contents recursively (-rf)
+# USE WITH CAUTION: This permanently deletes files without asking!
+rm -rf temp_results/
+
+
+# ------------------------------------------------------------------------------
+# 3. VIEWING & INSPECTING FILES
+# ------------------------------------------------------------------------------
+
+# Print entire contents of a file to screen
+cat notes.txt
+
+# View the first 10 lines of a file (great for checking raw FASTQ/BED formats)
+head sample.fastq
+
+# View the first 20 lines of a file (-n specifies number of lines)
+head -n 20 sample.fastq
+
+# View the last 10 lines of a file
+tail sample.fastq
+
+# View a file page-by-page (scroll using arrows/Space, press 'q' to quit)
+less large_file.vcf
+
+
+# ------------------------------------------------------------------------------
+# 4. BASIC SEARCH & FILE METRICS
+# ------------------------------------------------------------------------------
+
+# Search for a specific pattern/text in a file
+grep ">seq1" multi_fasta.fasta
+
+# Search and count how many lines contain the pattern (-c)
+grep -c "@A00123" reads.fastq
+
+# Count lines, words, and characters in a file
+wc sample.bed
+
+# Count total lines in a file (useful for verifying FASTQ line counts)
+wc -l reads.fastq
+
+
+# ------------------------------------------------------------------------------
+# 5. ENVIRONMENT & DISK UTILITIES
+# ------------------------------------------------------------------------------
+
+# Check disk space usage on your machine (human-readable format)
+df -h
+
+# Check total size of a specific directory
+du -sh raw_data/
+
+# Print text to the terminal or write/overwrite to a file
+echo "Sample run complete" > status.txt
+```
+
+---
+
+## 4. GitHub Setup & Web Workflow
+
+You will use GitHub as a **digital lab notebook** to document workflows, store custom scripts, and manage your analysis notes.
+
+### Part 1: Setting Up Your GitHub Account
+
+1. Go to [https://github.com](https://github.com) and click **Sign up**.
+2. Enter your email address (*using your university `.edu` email is recommended*).
+3. Create a strong password and a unique username (e.g., `jsmith-bio`).
+4. Complete the verification puzzle and click **Create account**.
+5. Check your email inbox for a 6-digit launch code to verify your account.
+
+> **Tip:** Apply for the [GitHub Student Developer Pack](https://education.github.com/pack) for free access to developer tools.
+
+---
+
+### Part 2: Creating Your Computational Lab Repository
+
+1. Log into [GitHub.com](https://github.com).
+2. Click the **`+`** icon in the top-right corner and select **New repository**.
+3. Configure your repository:
+   * **Repository name:** `evo-genomics-notebook`
+   * **Description:** *Lab notebook and code repository for Evolutionary Genomic Analysis.*
+   * **Visibility:** Select **Public** or **Private**.
+   * **Initialize repository:** Check **Add a README file**.
+   * **Add .gitignore:** Choose the **Python** or **R** template.
+4. Click **Create repository**.
+
+---
+
+### Part 3: Adding & Organizing Files in the Web Interface
+
+#### Creating Folders & Files
+1. Navigate to your repository page (`github.com/your-username/evo-genomics-notebook`).
+2. Click **Add file** -> **Create new file**.
+3. To create a folder structure, type the folder name followed by a forward slash `/`:
+   * Type: `notes/lab_journal.md` *(GitHub automatically creates the `notes/` directory)*.
+4. Add your initial entry in the editor:
+
+```markdown
+# Evolutionary Genomics Lab Journal
+
+## Week 1: Environment Setup
+- **Date:** [Date]
+- **OS Environment:** [Windows WSL Ubuntu / macOS Terminal]
+
+### Completed Tasks
+- Installed Unix terminal tools and configured Conda.
+- Initialized `evo-genomics-notebook` GitHub repository.
+```
+
+5. Scroll down to **Commit changes**:
+   * Add a commit message (e.g., *Add initial lab journal entry*).
+   * Select **Commit directly to the `main` branch**.
+   * Click **Commit changes**.
